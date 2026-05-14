@@ -1,0 +1,122 @@
+Herramienta de IA generativa: Claude (Anthropic) - modelo Claude Sonnet 4.6
+Tipo de cuenta: De pago (claude.ai)
+
+Prompts utilizados:
+
+1. "Tengo este codigo de procesamiento concurrente de matrices en Java,
+   necesito que me des ideas para mejorarlo sin cambiar la logica principal."
+
+Claude respondio con las siguientes sugerencias de mejora:
+
+Tu código está bastante bien para demostrar concurrencia básica con hilos en Java.
+Tiene buena separación lógica y es fácil de entender. Aun así, hay varias mejoras
+que podrían hacerlo más profesional, mantenible y escalable.
+
+Lo que el código hace bien:
+  - Usa Runnable correctamente.
+  - Divide el trabajo por filas de la matriz.
+  - Usa join() para esperar los hilos.
+  - La lógica es clara y entendible.
+  - Buena inicialización de arreglos y uso de ciclos.
+
+MEJORAS RECOMENDADAS:
+
+1. Evitar variables static globales
+   static int[] resultados;
+   Esto hace que todos los hilos compartan una variable global.
+   Aunque aquí funciona, no es buena práctica en proyectos grandes.
+   Mejora: pasar el arreglo como parámetro al constructor.
+   Ventaja: menos dependencia global, código más modular y reutilizable.
+
+2. Hacer atributos final
+   Los atributos que no cambian después del constructor deben ser final:
+   private final String[] fila;
+   private final String termino;
+   private final int indice;
+   Ventaja: mejora la inmutabilidad, evita modificaciones accidentales,
+   buena práctica en programación concurrente.
+
+3. Separar lógica del main
+   Crear métodos separados:
+   public static int buscarConcurrentemente(...)
+   public static void imprimirResultados(...)
+   Ventaja: código más limpio, fácil de reutilizar, más profesional.
+
+4. Validar posibles errores
+   if (matriz == null || matriz.length == 0)
+   if (termino == null)
+   Ventaja: evita excepciones inesperadas.
+
+5. Mejorar nombres de variables
+   r        -> resultadoFila
+   i        -> indiceFila
+   fila     -> filaActual
+   Ventaja: más legibilidad.
+
+6. Usar ExecutorService en vez de Thread
+   Crear hilos manualmente sirve para ejercicios, pero en Java moderno se recomienda:
+   ExecutorService executor = Executors.newFixedThreadPool(totalFilas);
+   Ventaja: mejor manejo de recursos, escalable, más profesional, reutiliza hilos.
+
+7. Evitar imprimir desde los hilos
+   Actualmente System.out.println() se llama desde múltiples hilos.
+   En programas grandes puede generar salidas desordenadas.
+   Mejor: guardar resultados y luego imprimir desde el hilo principal.
+
+8. Hacer la búsqueda más flexible
+   Ahora solo busca coincidencias exactas con celda.equals(termino).
+   Mejora con: celda.equalsIgnoreCase(termino)
+   o incluso: celda.contains(termino)
+   Ventaja: búsqueda más robusta y flexible.
+
+9. Convertir la matriz en dinámica
+   Actualmente está fija en el código: String[][] matriz = {...}
+   Mejoras posibles:
+   - Leer desde teclado.
+   - Leer desde archivo.
+   - Generar matrices aleatorias.
+   Ventaja: programa más reutilizable.
+
+10. Agregar comentarios técnicos
+    Ejemplo:
+    // Espera a que todos los hilos finalicen
+    // Inicializa el pool de hilos con un hilo por fila
+    Ventaja: mejor documentación en entornos universitarios y profesionales.
+
+11. Encapsular en varias clases
+    Ahora todo está en una sola clase.
+    Mejor estructura:
+    - Main
+    - BuscadorFila
+    - GestorBusqueda
+    Ventaja: arquitectura más limpia y mantenible.
+
+12. Mejorar salida visual
+    ==============================
+    RESULTADOS DE BUSQUEDA
+    ==============================
+    Fila 0 -> 2 coincidencias
+    Fila 1 -> 1 coincidencia
+    Fila 2 -> 2 coincidencias
+    ==============================
+    Total: 5
+    Ventaja: salida más ordenada y profesional.
+
+NIVEL DEL CÓDIGO ACTUALMENTE:
+  - Bien para aprendizaje de hilos.
+  - Correcto académicamente.
+  - Intermedio básico en concurrencia.
+
+Con las mejoras aplicadas:
+  - Se ve como un proyecto universitario más sólido y profesional.
+
+LAS 5 MEJORAS MÁS IMPORTANTES APLICADAS:
+  1. Eliminar el static resultados -> usar Callable<Integer> con Future
+  2. Usar ExecutorService en lugar de Thread manual
+  3. Separar lógica en métodos con try/catch/finally
+  4. Usar atributos final en BuscadorFila
+  5. Validaciones con equalsIgnoreCase() y null check
+
+2. Con base en esas sugerencias apliqué los cambios al código,
+   migrando de Thread/Runnable a ExecutorService/Callable,
+   agregando manejo de excepciones, atributos final y búsqueda flexible.
